@@ -19,6 +19,12 @@
 
 set -euo pipefail
 
-grep "^<<<<<<< HEAD" $(git grep --cached -l '' | xargs) && exit 1
-grep "^>>>>>>> master" $(git grep --cached -l '' | xargs) && exit 1
-exit 0
+if git grep -nI -E '^(<<<<<<<|>>>>>>>)([[:space:]]|$)' --; then
+    exit 1
+else
+    status=$?
+    # git grep returns 1 when no conflict markers were found.
+    if [ "$status" -ne 1 ]; then
+        exit "$status"
+    fi
+fi
